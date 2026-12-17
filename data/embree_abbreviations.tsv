@@ -1,0 +1,134 @@
+code	english	note	chinese
+AD	Adjective	Note: Read SV wherever AD occurs.	形容詞
+aff	affirmative		肯定
+Anat	Anatomy, Anatomical		解剖學
+ant	antonym		相反詞
+Apoc	Apocrypha		外典/聖經外傳
+arch	archaic term	has a modern equivalent	古代
+AT	Attributive		修飾
+aux	Auxiliary		助詞
+AV	Auxiliary Verb		助動詞
+BF	Bound Form		粘附形式
+Bib	Bible, Biblical		聖經
+Biol	Biology, Biological		生物學
+Bot	Botany, Botanical		植物
+Budd	Buddhism, Buddhist		佛教
+C	Connector		連接
+Ccl	Clause connector		字句連接
+Cd	Discourse connector	units larger than clauses	言談連接
+cf	compare		比較/參考
+Chem	Chemistry, Chemical		化學
+Cl	Clause		子句
+cl	Clause		子句
+Cm	Measure connector		量詞連接
+Cn	Noun connector		名詞連接
+col	colloquial or non-formal speech	cf R	口語
+Conf	Confucian(ism)		儒學
+Cp Vmod	post-Verb modifier connector		動詞後修飾連接
+Cph	Phrase connector		詞組連接
+Csv	Stative-Verb connector		狀態動詞連接
+CT	Central Taiwan usage		台灣中部用法
+Ctw	Time-word connector		時間連接語
+CV	Co-Verb		同動詞
+Cvb	Verb connector		動詞連接
+Det	Determiner		定語
+dial	dialect(al)		方言
+Ent	Entomology, Entomological		昆蟲學
+eph	ê phrase		ê詞組
+etc	and other similar items		等等
+FA	Fixed Adverb	See pMod, pModi.	固定副詞
+fig	figurative language		寓意語
+freq	frequently		頻繁
+Gram	Grammar, Grammatical		語法
+Herp	Herpetology, herpetological		爬蟲學
+Hosp	Hospital term		醫院用語
+I	Interjection		感頭詞 / 感嘆詞
+Ich	Ichthyology, Ichthyological		魚類學
+IE	Independent Expression		獨立用語
+incl	including		包含
+ind	indefinite		無定
+Int	Intensifier		加強
+int	interrogative		疑問
+Lit	Literary term		文言
+M	Measure	also called 'classifier'	量詞
+m	Measure	also called 'classifier'	量詞
+MA	Moveable Adverb	See Smod, Pmod.	移動副詞
+Math	Mathematics, Mathematical		數學
+Med	Medicine, Medical		醫學
+Mil	Military		軍事
+mod	modifier		修飾語
+Mr	Real Measure, quantifier		量詞/數量詞
+Mt	Time measure		時間量詞
+N	Noun		名詞
+n	Noun		名詞
+Na	Noun of Address		稱呼語
+neg	negative		否定
+Nmod	Noun modifier		名詞修飾語
+Np	Place Noun		地方名詞
+Npers	Personal Noun, name of a person		個人專名
+Nsub	Noun phrase substitute		代名詞
+Nt	Time Noun		時間名詞
+NT	Northern Taiwan usage		台灣北部用法
+Nu	Number		數目
+Nubo	Noun object of ū or bô		有、 無之賓語
+Numod	Number modifier		數量修飾語
+obs	obsolete term	no modern equivalent	停用語
+Orn	Ornithology, Ornithological		鳥類學
+P	Predicate		謂語
+p-	post-, positioned after		後置
+pers	personal		人稱
+pf	prefix		前置語
+ph	phrase		詞組
+phon	phonetic		聲音學
+pl	plural		複數/多數
+Pmod	Predicate modifier		謂語修飾語
+Pmodi	Intensifiable Predicate modifier		可加強謂語修飾語
+Pn	Pronoun		代名詞
+pNmod	post-Noun modifier		名詞後修飾語
+poss	possessive		所有格
+pref	preferred, preferable		優勢用法
+Presb	Presbyterian		長老會
+pron	pronounced, pronunciation		發音
+Prot	Protestant		新教
+Prov	Proverbial expression		諺語
+pSmod	post-Sentence modifier		句後修飾語
+pSVmod	post-Stative-Verb modifier		靜態動詞後修飾語
+pVmod	post-Verb modifier		動詞後修飾語
+PW	Place Word		地方名詞
+Q	Question marker, Question word		疑問語
+Qtag	Question tag		後置疑問語
+R	Reading pronunciation, literary pronunciation		文讀
+Ra	Term of Respectful address		敬語
+RC	Roman Catholic		天主教
+Rel	Religion, Religious		宗教
+Res	Response		回應
+RV	Resultative Verb		結果動詞
+S	Sentence		句
+sf	suffix		後綴
+sg	singular		單數
+Smod	Sentence modifier		字句修飾語
+Sp	Specifier		限定語
+sph	set phrase		慣用詞組
+ST	Southern Taiwan usage		台灣南部用法
+Sterm	Sentence terminal		句尾
+sub	substitute		替代
+SV	Stative Verb		靜態動詞
+sv	Stative Verb		靜態動詞
+syn	synonym		同義語
+Tao	Taoism, Taoist		道教
+Theol	Theology, Theological		神學
+Tit	Title		頭銜
+trans	translate(d)		翻譯
+TW	Time Word		時間語
+tw	Time Word		時間語
+V	Verb		動詞
+V1	Linking Verb		關聯動詞
+var	variant		異形語
+vb	Verb		動詞
+Ve	Verb of emotional state		感情動詞
+Veq	Equative verb	Pref. V1 see below.	相等動詞
+VO	Verb+Object construction		動賓結構
+Vt	Transitive Verb		他動詞/外動詞
+vulg	vulgar, socially substandard		低級
+Xtn	Christian(ity)		基督教
+Zool	Zoology, Zoological		動物

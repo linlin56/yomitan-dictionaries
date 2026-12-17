@@ -1,0 +1,135 @@
+# Builds the dictionaries every week and publishes a release when one of them changed.
+name: Release dictionaries
+
+on:
+  schedule:
+    - cron: "17 9 * * 1" # Mondays, 09:17 UTC: 10:17 in Paris in winter, 11:17 in summer
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish a release even if no dictionary changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TOOL: ${{ runner.temp }}/yomitan-dicts
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        run: |
+          go vet ./...
+          go test ./...
+          go build -o "$TOOL" ./cmd/yomitan-dicts
+
+      - name: Fetch the sources
+        id: fetch
+        run: |
+          set +e
+          "$TOOL" fetch 2>&1 | tee "$RUNNER_TEMP/fetch.log"
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+      # A source that changed a licence file stops everything and opens an issue.
+      - name: Open an issue about the licence change
+        if: failure() && steps.fetch.outputs.code == '3'
+        run: |
+          title="A source changed its licence"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq length)
+          if [ "$open" = "0" ]; then
+            {
+              echo "The weekly release stopped: a licence file of a source changed."
+              echo
+              echo '```'
+              cat "$RUNNER_TEMP/fetch.log"
+              echo '```'
+              echo
+              echo "Read the new licence. If the dictionaries can still use the source, run"
+              echo '`go run ./cmd/yomitan-dicts fetch -accept-licenses` and commit `licenses.lock.json`.'
+              echo
+              echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Build
+        id: build
+        run: |
+          revision=$(date -u +%Y.%m.%d.%H%M)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+          "$TOOL" build -revision "$revision"
+
+      - name: Download the latest release
+        run: |
+          mkdir -p previous
+          if gh release view >/dev/null 2>&1; then
+            gh release download --pattern '*.zip' --dir previous
+          else
+            echo "No release yet: this one is the first."
+          fi
+
+      - name: Compare with the latest release
+        id: compare
+        run: |
+          set +e
+          "$TOOL" compare -old previous -new dist -notes dist/notes.md 2>&1 | tee "$RUNNER_TEMP/compare.log"
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat dist/report.txt dist/notes.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+
+      # A dictionary losing more than 5% of its words stops the release and opens an issue, because a source probably broke.
+      - name: Open an issue about the lost words
+        if: failure() && steps.compare.outputs.code == '4'
+        run: |
+          title="A dictionary lost many words"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq length)
+          if [ "$open" = "0" ]; then
+            {
+              echo "The weekly release stopped: a dictionary lost more than 5% of its words since the latest release."
+              echo
+              echo '```'
+              cat "$RUNNER_TEMP/compare.log"
+              echo '```'
+              echo
+              echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            } > "$RUNNER_TEMP/issue.md"
+            gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      # The zips are reproducible, so nothing is published when their content is the same as the latest release's.
+      - name: Publish the release
+        if: steps.compare.outputs.changed == 'true' || inputs.force
+        run: |
+          tag="${{ steps.build.outputs.revision }}"
+          gh release create "$tag" dist/*.zip dist/*.index.json dist/report.txt \
+            --target "$GITHUB_SHA" \
+            --title "Dictionaries $tag" \
+            --notes-file dist/notes.md \
+            --latest
+
+      - name: Nothing to publish
+        if: steps.compare.outputs.changed != 'true' && !inputs.force
+        run: echo "The dictionaries are the same as in the latest release."

@@ -1,0 +1,25 @@
+{
+  "comment": "Where each dictionary's data comes from. `fetch` makes a shallow, sparse clone of each source into input/<id>/ and records its commit in input/lock.json. The `licenses` files must match licenses.lock.json, otherwise fetch stops until they are reviewed.",
+  "sources": [
+    {
+      "id": "chhoetaigi",
+      "repo": "https://github.com/ChhoeTaigi/ChhoeTaigiDatabase",
+      "ref": "master",
+      "paths": [
+        "ChhoeTaigiDatabase/ChhoeTaigi_MaryknollTaiengSutian.csv",
+        "ChhoeTaigiDatabase/ChhoeTaigi_EmbreeTaiengSutian.csv",
+        "ChhoeTaigiDatabase/ChhoeTaigi_iTaigiHoataiTuichiautian.csv",
+        "ChhoeTaigiDatabase/ChhoeTaigi_TaijitToaSutian.csv",
+        "ChhoeTaigiDatabase/ChhoeTaigi_KamJitian.csv"
+      ],
+      "licenses": ["README.md"]
+    },
+    {
+      "id": "taigikeyboard",
+      "repo": "https://github.com/taigikeyboard/community-dictionary",
+      "ref": "main",
+      "paths": ["entries", "official"],
+      "licenses": ["README.md", "LICENSE-DATA", "official/README.md", "sources/luke871016/LICENSE.md"]
+    }
+  ]
+}

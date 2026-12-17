@@ -1,0 +1,16 @@
+[data-sc-content="entry"] { line-height: 1.55; }
+[data-sc-content="forms"] { background: color-mix(in srgb, currentColor 8%, transparent); border-radius: .35em; margin: .2em 0 .45em; padding: .3em .55em; }
+[data-sc-content="hanji"] { font-size: 1.15em; margin-right: .5em; }
+[data-sc-content="romanization"] { margin-right: .5em; }
+[data-sc-content="poj"] { opacity: .7; }
+[data-sc-content="senses"] { margin: .2em 0; padding-left: 1.4em; }
+[data-sc-content="senses"][data-sc-count="1"] { list-style: none; padding-left: 0; }
+[data-sc-content="sense"] { margin: .2em 0; }
+[data-sc-content="tag"] { border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: .3em; font-size: .78em; margin-right: .35em; padding: 0 .3em; vertical-align: .08em; }
+[data-sc-content="note"] { opacity: .72; }
+[data-sc-content="taigi"] { font-style: italic; }
+[data-sc-content="examples"] { margin: .35em 0 .3em .3em; }
+[data-sc-content="examples"] > summary { cursor: pointer; font-size: .88em; opacity: .8; }
+[data-sc-content="example"] { border-left: .16em solid color-mix(in srgb, currentColor 18%, transparent); margin: .3em 0; padding-left: .55em; }
+[data-sc-content="example-translation"] { display: block; font-style: italic; opacity: .8; }
+[data-sc-content="related"] { opacity: .7; }
