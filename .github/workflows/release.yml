@@ -29,7 +29,6 @@ jobs:
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
-      TOOL: ${{ runner.temp }}/yomitan-dicts
     steps:
       - uses: actions/checkout@v7
 
@@ -41,13 +40,13 @@ jobs:
         run: |
           go vet ./...
           go test ./...
-          go build -o "$TOOL" ./cmd/yomitan-dicts
+          go build -o "$RUNNER_TEMP/yomitan-dicts" ./cmd/yomitan-dicts
 
       - name: Fetch the sources
         id: fetch
         run: |
           set +e
-          "$TOOL" fetch 2>&1 | tee "$RUNNER_TEMP/fetch.log"
+          "$RUNNER_TEMP/yomitan-dicts" fetch 2>&1 | tee "$RUNNER_TEMP/fetch.log"
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
           exit "$code"
@@ -79,7 +78,7 @@ jobs:
         run: |
           revision=$(date -u +%Y.%m.%d.%H%M)
           echo "revision=$revision" >> "$GITHUB_OUTPUT"
-          "$TOOL" build -revision "$revision"
+          "$RUNNER_TEMP/yomitan-dicts" build -revision "$revision"
 
       - name: Download the latest release
         run: |
@@ -94,7 +93,7 @@ jobs:
         id: compare
         run: |
           set +e
-          "$TOOL" compare -old previous -new dist -notes dist/notes.md 2>&1 | tee "$RUNNER_TEMP/compare.log"
+          "$RUNNER_TEMP/yomitan-dicts" compare -old previous -new dist -notes dist/notes.md 2>&1 | tee "$RUNNER_TEMP/compare.log"
           code=${PIPESTATUS[0]}
           echo "code=$code" >> "$GITHUB_OUTPUT"
           cat dist/report.txt dist/notes.md >> "$GITHUB_STEP_SUMMARY"
