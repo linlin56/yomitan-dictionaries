@@ -14,6 +14,13 @@ func TestClean(test *testing.T) {
 		"  spaced   out ":       "spaced out",
 		"你好\uff0c世界。":           "你好\uff0c世界。",
 		"a\u0301":               "\u00e1",
+		"無\ue35c款":              "無𫝛款",
+		"癩\uf5e7":               "癩𰣻",
+		"癩\U000ff5e7":           "癩𰣻",
+		"\ue703":                "𫞼",
+		"\uf5ea芳水":              "𫝺芳水",
+		"\uf5ef球":               "𫟂球",
+		"\uec72":                "\uec72",
 	}
 	for input, want := range cases {
 		if got := Clean(input); got != want {

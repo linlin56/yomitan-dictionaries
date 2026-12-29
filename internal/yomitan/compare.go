@@ -62,7 +62,13 @@ func ReadBuilt(data []byte) (*Built, error) {
 			names = append(names, name)
 		}
 	}
-	sort.Strings(names)
+	// Shorter names come first so that term_bank_2 is read before term_bank_10, as a word's rows can span two banks.
+	sort.Slice(names, func(first, second int) bool {
+		if len(names[first]) != len(names[second]) {
+			return len(names[first]) < len(names[second])
+		}
+		return names[first] < names[second]
+	})
 	hash := sha256.New()
 	for _, name := range names {
 		// Writing to a hash never fails.

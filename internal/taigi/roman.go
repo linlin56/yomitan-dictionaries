@@ -37,6 +37,16 @@ func Toneless(value string) string {
 	return norm.NFC.String(builder.String())
 }
 
+// PlainNasal writes POJ's ⁿ as nn, which any keyboard can type (thiⁿ gives thinn).
+func PlainNasal(value string) string {
+	return strings.ReplaceAll(value, "ⁿ", "nn")
+}
+
+// Joined removes the spaces and hyphens between syllables (tng-khi gives tngkhi).
+func Joined(value string) string {
+	return separators.ReplaceAllString(value, "")
+}
+
 // Form is one spelling of a word, in Tâi-lô and in POJ.
 type Form struct {
 	TL  string
@@ -81,11 +91,30 @@ func splitVariants(cell string) (variants, parenthesized []string) {
 	return variants, parenthesized
 }
 
+// completeVariants gives a shortened variant the first syllables of the main spelling (hū-lú-tseh/tsueh gives hū-lú-tsueh).
+// Spellings with spaces stay as they are, because the part that a variant replaces is not always the last one.
+func completeVariants(variants []string) []string {
+	if strings.Contains(variants[0], " ") {
+		return variants
+	}
+	mainSyllables := strings.Split(strings.TrimRight(variants[0], "-"), "-")
+	completed := []string{variants[0]}
+	for _, variant := range variants[1:] {
+		missing := len(mainSyllables) - len(strings.Split(variant, "-"))
+		if variant != "" && !strings.Contains(variant, " ") && missing > 0 {
+			variant = strings.Join(mainSyllables[:missing], "-") + "-" + variant
+		}
+		completed = append(completed, variant)
+	}
+	return completed
+}
+
 // ParseForms reads a headword's POJ and Tâi-lô columns ("a-bú/a-bó"), whose first form is the main one.
 // Pattern entries (tû + N + í-gōa, bô…bô…) give no form.
 func ParseForms(poj, tl string) []Form {
 	pojs, _ := splitVariants(poj)
 	tls, _ := splitVariants(tl)
+	pojs, tls = completeVariants(pojs), completeVariants(tls)
 	var forms []Form
 	seen := map[string]bool{}
 	for position := 0; position < max(len(pojs), len(tls)); position++ {
@@ -109,6 +138,49 @@ func ParseForms(poj, tl string) []Form {
 		forms = append(forms, form)
 	}
 	return forms
+}
+
+// Maryknoll writes these sayings and lists like its synonyms, but their words only make sense together.
+var commaPhrases = map[string]bool{
+	"tshâ, bí, iû, iâm":                 true,
+	"phiâu, tóo, ím":                    true,
+	"tì, jîn, ióng":                     true,
+	"tshit-tsē, peh-pê, káu-huat-gê":    true,
+	"tshian-put-kai, bān-put-kai":       true,
+	"tsia̍h-kōng-kōng, jiáng-kōng-kōng": true,
+	"tsia̍h-puî, tsáu-sán":              true,
+	"huè-kè, ūn-huì, pó-hiám, tsāi-lāi": true,
+	"thàn-ē-tio̍h, tsia̍h-bē-tio̍h":     true,
+}
+
+// ParseSynonyms reads a Maryknoll headword, which may hold synonyms separated by commas (bó-kok, tsóo-kok).
+// A part with a space gives no form, because most of those headwords are proverbs.
+func ParseSynonyms(poj, tl string) []Form {
+	if forms := ParseForms(poj, tl); len(forms) > 0 {
+		return forms
+	}
+	pojWords, tlWords := splitCommas(poj), splitCommas(tl)
+	if len(pojWords) != len(tlWords) || commaPhrases[strings.Join(tlWords, ", ")] {
+		return nil
+	}
+	var forms []Form
+	for position, word := range tlWords {
+		parsed := ParseForms(pojWords[position], word)
+		if len(parsed) == 0 || strings.Contains(word, " ") {
+			return nil
+		}
+		forms = append(forms, parsed...)
+	}
+	return forms
+}
+
+// splitCommas gives the parts of a headword cell between commas, without its parentheses.
+func splitCommas(cell string) []string {
+	parts := strings.Split(parens.ReplaceAllString(text.Clean(cell), ""), ",")
+	for position := range parts {
+		parts[position] = strings.TrimSpace(parts[position])
+	}
+	return parts
 }
 
 // Related gives the Tâi-lô words that a headword cell has in parentheses, which are shown next to the word.

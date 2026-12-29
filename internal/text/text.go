@@ -32,6 +32,17 @@ var plain = strings.NewReplacer(
 	"\ufeff", "",
 )
 
+// The encoded replacer gives the Unicode character of the private use codes found in iTaigi.
+// Each one was checked by its reading: siāng, tshāi, ko, hiù and hân.
+var encoded = strings.NewReplacer(
+	"\ue35c", "𫝛",
+	"\ue703", "𫞼",
+	"\uf5e7", "𰣻",
+	"\U000ff5e7", "𰣻",
+	"\uf5ea", "𫝺",
+	"\uf5ef", "𫟂",
+)
+
 // IsUnknown tells whether a character stands for one the source could not encode, such as private use characters, U+FFFD, a white square or an ideographic description character.
 func IsUnknown(character rune) bool {
 	return unicode.Is(unicode.Co, character) || character == '\ufffd' || character == '\u25a1' ||
@@ -43,10 +54,10 @@ func HasUnknown(value string) bool {
 	return strings.IndexFunc(value, IsUnknown) >= 0
 }
 
-// Clean gives NFC text with plain punctuation, ASCII letters and digits instead of fullwidth ones, and single spaces.
+// Clean gives NFC text with known private use codes decoded, plain punctuation, ASCII letters and digits instead of fullwidth ones, and single spaces.
 // CJK punctuation is kept because it belongs to the language.
 func Clean(value string) string {
-	value = plain.Replace(norm.NFC.String(value))
+	value = plain.Replace(encoded.Replace(norm.NFC.String(value)))
 	value = strings.Map(func(character rune) rune {
 		if (character >= '\uff10' && character <= '\uff19') || (character >= '\uff21' && character <= '\uff3a') ||
 			(character >= '\uff41' && character <= '\uff5a') {

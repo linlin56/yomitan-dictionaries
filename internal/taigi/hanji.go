@@ -200,11 +200,21 @@ func (index *HanjiIndex) Modern(tl, hanji string) int {
 	return count
 }
 
-// Pick is Choose, then Compose.
+// wrongHanji are the pairs, by Key(tl)+"|"+hanji, that match by sound but not by meaning, found by reading the entries.
+// Choose can't see them, because it accepts the only candidate of a word whatever its meaning.
+var wrongHanji = map[string]bool{
+	// 台日大辭典 has 反死 for a result that turns out badly, while Maryknoll's huán-sí means "in disguised form".
+	"huán-sí|反死": true,
+}
+
+// Pick is Choose, then Compose, without the pairs known to be wrong.
 func (index *HanjiIndex) Pick(tl, mandarin string) string {
-	if hanji, ok := index.Choose(tl, mandarin); ok {
-		return hanji
+	hanji, ok := index.Choose(tl, mandarin)
+	if !ok {
+		hanji, _ = index.Compose(tl)
 	}
-	hanji, _ := index.Compose(tl)
+	if wrongHanji[Key(tl)+"|"+hanji] {
+		return ""
+	}
 	return hanji
 }

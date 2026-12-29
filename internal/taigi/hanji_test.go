@@ -123,3 +123,16 @@ func TestModern(test *testing.T) {
 		test.Errorf("guá-ê 我的 = %d", got)
 	}
 }
+
+func TestPickLeavesOutWrongHanji(test *testing.T) {
+	index := NewHanjiIndex()
+	index.Add(Old, "huán-sí", "反死")
+	index.Add(Old, "huán-siông", "反常")
+	if got := index.Pick("Huán-sí", "變相"); got != "" {
+		test.Errorf("huán-sí: got %q, want no hanji", got)
+	}
+	// Another word with a single candidate keeps its hanji.
+	if got := index.Pick("huán-siông", "變相"); got != "反常" {
+		test.Errorf("huán-siông: got %q, want 反常", got)
+	}
+}

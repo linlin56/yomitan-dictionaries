@@ -1,3 +1,4 @@
 input/
 dist/
 previous/
+.DS_Store

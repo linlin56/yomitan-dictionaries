@@ -19,6 +19,7 @@ There are two dictionaries. Install the one in the language you want to read def
 What they do:
 
 - You can look up a word in Tâi-lô, in POJ, without tone marks, or in hanji.
+- Without tone marks, hyphens are optional (`tng-khi` or `tngkhi`), and the POJ `ⁿ` can be typed `nn`.
 - Each word shows its Tâi-lô, its POJ and its hanji when one is known.
 - Example sentences are under their word, with their translation.
 - The most common words come first. Literary readings of a character have a "literary" tag.
@@ -52,6 +53,8 @@ Hanji:
 - [taigikeyboard community dictionary](https://github.com/taigikeyboard/community-dictionary): community entries CC0; 建中's 輸入法詞庫增補 lists CC BY 4.0; 公視台語台 台語新詞辭庫 CC BY 4.0; 國立臺灣工藝研究發展中心 臺灣台語工藝詞庫 CC BY-NC 4.0.
 
 The Maryknoll, Embree, iTaigi, 台日大辭典 and 甘字典 data come from [ChhoeTaigiDatabase](https://github.com/ChhoeTaigi/ChhoeTaigiDatabase). The labels of Embree's abbreviations come from the Embree dictionary's own list.
+
+The lookup without hyphens and the completion of shortened variants were inspired by [taigi-yomitan](https://github.com/rodrigo-suarezmajor/taigi-yomitan).
 
 Many thanks to all of these projects.
 

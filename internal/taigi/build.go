@@ -265,7 +265,7 @@ func Build(sources *Sources, tags *Tags) Entries {
 			wordBuilder.attachSentence(record, recent)
 			continue
 		}
-		forms := ParseForms(record["PojUnicode"], record["KipUnicode"])
+		forms := ParseSynonyms(record["PojUnicode"], record["KipUnicode"])
 		if len(forms) == 0 {
 			stats.SkippedRows++
 			continue
@@ -274,6 +274,10 @@ func Build(sources *Sources, tags *Tags) Entries {
 		hanji := index.Pick(forms[0].TL, mandarin)
 		group := wordBuilder.group(forms, hanji)
 		group.addRelated(Related(record["KipUnicode"]))
+		// The entry shows its synonyms, because a reader who looked one up would otherwise not see it.
+		for _, form := range forms[1:] {
+			group.addRelated([]string{form.TL})
+		}
 		sense := Sense{Source: "maryknoll", Chinese: mandarin}
 		if english := wordBuilder.cleanText(record["EngBun"]); english != "" {
 			sense.English = []Segment{{Text: english}}

@@ -151,6 +151,7 @@ func (edition Edition) glossary(group *Group, senses []Sense) []yomitan.Structur
 }
 
 // lookupKeys are the other spellings a word is found by: variants, POJ, and all of them without tones.
+// Those without tones are also found with nn for ⁿ, and without hyphens.
 func lookupKeys(group *Group) []string {
 	seen := map[string]bool{group.TL(): true, group.Hanji: true}
 	var keys []string
@@ -165,8 +166,12 @@ func lookupKeys(group *Group) []string {
 		add(form.POJ)
 	}
 	for _, form := range group.Forms {
-		add(Toneless(form.TL))
-		add(Toneless(form.POJ))
+		for _, spelling := range []string{form.TL, form.POJ} {
+			toneless := Toneless(spelling)
+			add(toneless)
+			add(PlainNasal(toneless))
+			add(Joined(PlainNasal(toneless)))
+		}
 	}
 	return keys
 }

@@ -119,6 +119,24 @@ func TestValidate(test *testing.T) {
 	}
 }
 
+// A word whose rows span banks 9 and 10 must keep its first expression as label.
+func TestReadBuiltOrdersBanks(test *testing.T) {
+	dictionary := sample(9*BankSize + 1)
+	last := len(dictionary.Terms) - 1
+	dictionary.Terms[last].Sequence = dictionary.Terms[last-1].Sequence
+	data, err := dictionary.Zip()
+	if err != nil {
+		test.Fatal(err)
+	}
+	built, err := ReadBuilt(data)
+	if err != nil {
+		test.Fatal(err)
+	}
+	if !built.Words[dictionary.Terms[last-1].Expression] || built.Words[dictionary.Terms[last].Expression] {
+		test.Errorf("the word is not labelled %q", dictionary.Terms[last-1].Expression)
+	}
+}
+
 func TestReadBuilt(test *testing.T) {
 	dictionary := sample(0)
 	gloss := []StructuredContent{{Type: "structured-content", Content: El("div", "entry", "eye")}}

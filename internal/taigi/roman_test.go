@@ -28,6 +28,45 @@ func TestToneless(test *testing.T) {
 	}
 }
 
+func TestPlainNasal(test *testing.T) {
+	cases := map[string]string{"thih-chhiuⁿ": "thih-chhiunn", "tng-khi": "tng-khi"}
+	for in, want := range cases {
+		if got := PlainNasal(in); got != want {
+			test.Errorf("PlainNasal(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestJoined(test *testing.T) {
+	cases := map[string]string{"tng-khi": "tngkhi", "te-ha thih-loo": "tehathihloo", "tsiah-pa--bue": "tsiahpabue", "sui": "sui"}
+	for in, want := range cases {
+		if got := Joined(in); got != want {
+			test.Errorf("Joined(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestParseFormsCompletesVariants(test *testing.T) {
+	cases := []struct {
+		name, poj, tl string
+		want          []Form
+	}{
+		{"last syllable", "hū-lú-cheh/choeh", "hū-lú-tseh/tsueh",
+			[]Form{{TL: "hū-lú-tseh", POJ: "hū-lú-cheh"}, {TL: "hū-lú-tsueh", POJ: "hū-lú-choeh"}}},
+		{"several variants", "lê-lê-háu/kiò/tân", "lê-lê-háu/kiò/tân",
+			[]Form{{TL: "lê-lê-háu", POJ: "lê-lê-háu"}, {TL: "lê-lê-kiò", POJ: "lê-lê-kiò"}, {TL: "lê-lê-tân", POJ: "lê-lê-tân"}}},
+		{"neutral tone", "", "tsia̍h-pá--buē/bē", []Form{{TL: "tsia̍h-pá--buē"}, {TL: "tsia̍h-pá--bē"}}},
+		{"trailing hyphen", "", "tiān-la̍t-/li̍k", []Form{{TL: "tiān-la̍t-"}, {TL: "tiān-li̍k"}}},
+		{"longer variant", "", "ām/ām-á-kún", []Form{{TL: "ām"}, {TL: "ām-á-kún"}}},
+		{"spaces", "", "tāi sòo-kì/kù", []Form{{TL: "tāi sòo-kì"}, {TL: "kù"}}},
+	}
+	for _, testCase := range cases {
+		if got := ParseForms(testCase.poj, testCase.tl); !reflect.DeepEqual(got, testCase.want) {
+			test.Errorf("%s: got %v, want %v", testCase.name, got, testCase.want)
+		}
+	}
+}
+
 func TestParseForms(test *testing.T) {
 	got := ParseForms("a-bú/a-bó", "a-bú/a-bó")
 	want := []Form{{TL: "a-bú", POJ: "a-bú"}, {TL: "a-bó", POJ: "a-bó"}}
@@ -51,6 +90,27 @@ func TestParseForms(test *testing.T) {
 	want = []Form{{TL: "tshiu"}}
 	if !reflect.DeepEqual(got, want) {
 		test.Errorf("bad POJ: got %v, want %v", got, want)
+	}
+}
+
+func TestParseSynonyms(test *testing.T) {
+	cases := []struct {
+		name, poj, tl string
+		want          []Form
+	}{
+		{"synonyms", "bó-kok, chó͘-kok", "bó-kok, tsóo-kok", []Form{{TL: "bó-kok", POJ: "bó-kok"}, {TL: "tsóo-kok", POJ: "chó͘-kok"}}},
+		{"a shorter synonym is a whole word", "chhin-chhiú-pit, chhin-pit", "tshin-tshiú-pit, tshin-pit",
+			[]Form{{TL: "tshin-tshiú-pit", POJ: "chhin-chhiú-pit"}, {TL: "tshin-pit", POJ: "chhin-pit"}}},
+		{"parenthesized comma", "kà, kè (mere commonly, ká)", "kà, kè (mere commonly, ká)",
+			[]Form{{TL: "kà", POJ: "kà"}, {TL: "kè", POJ: "kè"}}},
+		{"no comma", "gô", "gô", []Form{{TL: "gô", POJ: "gô"}}},
+		{"proverb", "chhùi pá, ba̍k m̄ pá", "tshuì pá, ba̍k m̄ pá", nil},
+		{"list", "chhâ, bí, iû, iâm", "tshâ, bí, iû, iâm", nil},
+	}
+	for _, testCase := range cases {
+		if got := ParseSynonyms(testCase.poj, testCase.tl); !reflect.DeepEqual(got, testCase.want) {
+			test.Errorf("%s: got %v, want %v", testCase.name, got, testCase.want)
+		}
 	}
 }
 
